@@ -9721,7 +9721,7 @@
   },
   "12cp": {
    "rule": "12cp",
-   "label": "12CP (proposed: every month)",
+   "label": "12CP (PUCT Project 58000: every month)",
    "budget_per_year": 48,
    "years": {
     "forecast_rule": {

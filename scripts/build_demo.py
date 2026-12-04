@@ -47,9 +47,10 @@ def build():
     flex = value["site_flex_mw"]
     fr, r12 = y["forecast_rule"], value["rules"]["12cp"]["years"]["forecast_rule"]
     s2 = (f"caught under 4CP in {ny} test years by a simple rule on ERCOT's own day-ahead forecast, with about "
-          f"{fr['alerts'] / ny:.0f} alert days a year. The trained classifier did not beat it. For a site that can shed "
-          f"{flex:g} MW that is about ${fr['dollars_per_year']:,.0f} a year avoided at the Oncor rate. Under the proposed "
-          f"12CP rule the same site needs about {r12['alerts'] / ny:.0f} alert days to save ${r12['dollars_per_year']:,.0f}.")
+          f"{fr['alerts'] / ny:.0f} alert days a year. The trained classifier did not beat it at the same number of alert days. For a site that can shed "
+          f"{flex:g} MW that is about ${fr['dollars_per_year']:,.0f} a year avoided at the Oncor rate. Under the 12CP rule "
+          f"the PUCT took up on December 3, the rule needs about {r12['alerts'] / ny:.0f} alert days to save "
+          f"${r12['dollars_per_year']:,.0f}, and 12CP pricing assumes a site under the 75 MW minimum-bill threshold.")
     how = ("Discovery: the agent reads Items 1, 7 and 7A of each 10-K (trimmed by code), returns decisions as "
            f"structured JSON, and a second pass writes the brief. Both run on {disc['model']} through the Message "
            f"Batches API; the whole discovery run cost ${disc['usage']['cost_usd']:.2f}. Value: a day is a hit only "

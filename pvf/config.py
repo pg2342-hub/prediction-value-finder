@@ -43,7 +43,7 @@ WINDOW_HALF_HOURS = 2
 # in every month (30-minute intervals; hourly data is used as the proxy here).
 RULES = {
     "4cp": {"months": [6, 7, 8, 9], "label": "4CP (current: June to September)"},
-    "12cp": {"months": list(range(1, 13)), "label": "12CP (proposed: every month)"},
+    "12cp": {"months": list(range(1, 13)), "label": "12CP (PUCT Project 58000: every month)"},
 }
 
 TEST_YEARS = [2022, 2023, 2024, 2025, 2026]
