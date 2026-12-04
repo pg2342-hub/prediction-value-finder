@@ -52,3 +52,15 @@ def test_backtest_runs_and_perfect_catches_in_window_peaks(monkeypatch):
 def test_dollars():
     assert peaks.dollars(4, 4, 10, 40.74) == 407400.0
     assert peaks.dollars(2, 4, 10, 40.74) == 203700.0
+
+
+def test_backtest_with_weather_only_in_later_years(monkeypatch):
+    from pvf import config
+    monkeypatch.setattr(config, "TEST_YEARS", [2022, 2023])
+    h = synthetic_hourly()
+    idx = pd.to_datetime(h["local_start"])
+    w = pd.DataFrame({"local_time": h["local_start"], "dallas": 70 + (idx.dt.month - 6).abs() * -3.0})
+    w = w[idx >= "2021-03-25"]
+    d = peaks.load_daily(h, w)
+    r = peaks.backtest(d, "4cp", 20)
+    assert r["years"]["perfect"]["peaks"] == 8

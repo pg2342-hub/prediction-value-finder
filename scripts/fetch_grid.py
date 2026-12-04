@@ -85,7 +85,7 @@ def fetch_eia_api(key):
 
 
 def fetch_weather():
-    end = pd.Timestamp.utcnow().strftime("%Y-%m-%d")
+    end = pd.Timestamp.now("UTC").strftime("%Y-%m-%d")
     out = None
     for name, (lat, lon) in config.WEATHER_POINTS.items():
         r = requests.get(

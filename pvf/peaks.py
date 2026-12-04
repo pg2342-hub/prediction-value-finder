@@ -92,17 +92,19 @@ def _threshold_for_budget(scores: np.ndarray, years: np.ndarray, budget_per_year
 
 
 def usable_features(df: pd.DataFrame) -> list[str]:
-    """Drop features with no data (for example weather when it was not fetched)."""
-    return [f for f in FEATURES if df[f].notna().any()]
+    """Drop features with fewer than two distinct values in this training set
+    (for example weather in years before the forecast archive starts)."""
+    return [f for f in FEATURES if df[f].nunique(dropna=True) >= 2]
 
 
-def _oof_proba(train: pd.DataFrame, feats: list[str]) -> np.ndarray:
+def _oof_proba(train: pd.DataFrame) -> np.ndarray:
     """Leave-one-year-out probabilities inside the training years."""
     out = np.zeros(len(train))
     for y in train["year"].unique():
         m = train["year"] == y
         if m.all():
             continue
+        feats = usable_features(train.loc[~m])
         clf = _clf().fit(train.loc[~m, feats], train.loc[~m, "is_cp_day"])
         out[m.values] = clf.predict_proba(train.loc[m, feats])[:, 1]
     return out
@@ -149,7 +151,7 @@ def backtest(daily: pd.DataFrame, rule: str, budget_per_year: float) -> dict:
         alert_f = (test["fc_ratio_30d"] >= thr_f).values
         # Signal 2: classifier; threshold set on out-of-fold training probabilities.
         feats = usable_features(train)
-        oof = _oof_proba(train, feats)
+        oof = _oof_proba(train)
         thr_m = _threshold_for_budget(oof, train["year"].values, budget_per_year)
         clf = _clf().fit(train[feats], train["is_cp_day"])
         p = clf.predict_proba(test[feats])[:, 1]
