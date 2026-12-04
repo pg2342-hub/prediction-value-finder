@@ -198,7 +198,7 @@ python scripts/build_demo.py</pre></div>
 const D=JSON.parse(document.getElementById('data').textContent);
 const V=D.value, X=D.discovery, R=D.readout;
 const fmt$=n=>'$'+Math.round(n).toLocaleString('en-US');
-const POL=[['model','Classifier','ERCOT forecast plus recent actuals, calendar and day-ahead weather'],['forecast_rule','ERCOT forecast rule','Alert when ERCOT’s own day-ahead peak forecast is close to the 30 day high'],['perfect','Hindsight','Every peak caught with one alert each: the ceiling']];
+const POL=[['forecast_rule','ERCOT forecast rule','Alert when ERCOT’s own day-ahead peak forecast is close to the month’s high so far'],['model','Classifier','ERCOT forecast plus recent actuals, calendar and day-ahead weather'],['perfect','Hindsight','Every peak caught with one alert each: the ceiling']];
 let rule='4cp', rate='default';
 function rateVal(){return rate==='default'?V.rate_default:V.rate_high}
 function seg(el,items,cur,on){el.innerHTML='';items.forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',String(k===cur));b.innerHTML=l;b.onclick=()=>{[...el.children].forEach(x=>x.setAttribute('aria-checked',String(x===b)));on(k)};el.appendChild(b)})}
@@ -207,7 +207,7 @@ function dollars(c,p){return p?c/p*V.site_flex_mw*1000*rateVal():0}
 function renderValue(){
  const r=V.rules[rule], y=r.years, ny=r.test_years.length;
  document.getElementById('flexmw').textContent=V.site_flex_mw;
- document.getElementById('valuepoint').innerHTML=`Each morning the site decides whether to cut ${V.site_flex_mw} MW for the ${2*V.window_half_hours+1} hours around today's forecast peak hour. Both signals get the same alert budget of about <b>${r.budget_per_year} days a year</b>, with thresholds set on earlier years only. Test years: ${r.test_years[0]} to ${r.test_years[ny-1]}.`;
+ document.getElementById('valuepoint').innerHTML=`Each morning the site decides whether to cut ${V.site_flex_mw} MW for the ${2*V.window_half_hours+1} hours around today's forecast peak hour. Both signals aim for about <b>${r.budget_per_year} alert days a year</b>, with thresholds set on earlier years only. Test years: ${r.test_years[0]} to ${r.test_years[ny-1]}. Held to exactly ${Math.round(r.equal_budget.model.alerts/ny)} alert days a year each, the forecast rule catches ${r.equal_budget.forecast_rule.caught} and the classifier ${r.equal_budget.model.caught} of ${r.equal_budget.model.peaks}.`;
  document.getElementById('prows').innerHTML=POL.map(([k,n,desc])=>{const s=y[k];const ps=peaksFor(k);
   return `<div class="prow"><div class="vwho"><b>${n}</b><span>${desc}</span></div><div class="pstrip" role="group" aria-label="${n}: every peak">${ps.map(p=>`<span class="cell ${p.ok?'pass':'fail'}" title="${p.date}: ${p.ok?'caught':'missed'}"></span>`).join('')}</div><div class="vscore"><b>${s.caught}</b><span>of ${s.peaks} peaks<br>${(s.alerts/ny).toFixed(1)} alert days a year</span></div><div class="money"><b>${fmt$(dollars(s.caught,s.peaks))}</b><span>a year avoided</span></div></div>`}).join('');
  drawCurve();
@@ -240,7 +240,7 @@ function init(){
  document.getElementById('vsub').innerHTML=D.subtitle;
  document.getElementById('s1big').textContent=`${kept} decisions`;
  document.getElementById('s1p').innerHTML=`found across ${n} public 10-Ks, every quote checked against the filing, with a one-page brief for the top pick in each.`;
- document.getElementById('s2big').textContent=`${v4.model.caught} of ${v4.perfect.peaks} peaks`;
+ document.getElementById('s2big').textContent=`${v4.forecast_rule.caught} of ${v4.perfect.peaks} peaks`;
  document.getElementById('s2p').innerHTML=D.s2text;
  seg(document.getElementById('ruleSeg'),Object.entries(V.rules).map(([k,r])=>[k,r.label]),rule,k=>{rule=k;renderValue()});
  seg(document.getElementById('rateSeg'),[['default',`Oncor TCRF ${fmt$(V.rate_default)}/kW-yr`],['high',`ERCOT 2025 ${fmt$(V.rate_high)}/kW-yr`]],rate,k=>{rate=k;renderValue()});
