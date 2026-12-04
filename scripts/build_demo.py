@@ -28,6 +28,12 @@ def clean(x):
     return x
 
 
+def bold(r):
+    """Turn the readout's **lead-ins** into <b> after escaping."""
+    r["text"] = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", r["text"])
+    return r
+
+
 def build():
     value = json.loads((ROOT / "runs/value/results.json").read_text())
     for r in value["rules"].values():
@@ -50,7 +56,7 @@ def build():
            "if it holds the month's peak hour and that hour falls inside the cut window. Thresholds for both signals "
            "are set to the same alert budget using earlier years only, then applied to the test year.")
     data = {"value": value, "discovery": {**disc, "companies": clean(companies)},
-            "readout": clean(readout) if readout else None, "subtitle": "Discovery agent plus a peak-call backtest",
+            "readout": bold(clean(readout)) if readout else None, "subtitle": "Discovery agent plus a peak-call backtest",
             "s2text": html.escape(s2), "how": html.escape(how),
             "first_company": next((t for t in ("VST", "NRG") if t in companies), next(iter(companies)))}
     page = (ROOT / "docs/template.html").read_text()
