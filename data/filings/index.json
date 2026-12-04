@@ -1,0 +1,72 @@
+[
+ {
+  "ticker": "VST",
+  "name": "Vistra Corp.",
+  "lane": "power (ERCOT)",
+  "cik": 1692819,
+  "filed": "2026-02-27",
+  "period": "2025-12-31",
+  "url": "https://www.sec.gov/Archives/edgar/data/1692819/000169281926000006/vistra-20251231.htm",
+  "sections": {
+   "1": 70000,
+   "7": 76735,
+   "7a": 11346
+  }
+ },
+ {
+  "ticker": "NRG",
+  "name": "NRG ENERGY, INC.",
+  "lane": "power (ERCOT)",
+  "cik": 1013871,
+  "filed": "2026-02-24",
+  "period": "2025-12-31",
+  "url": "https://www.sec.gov/Archives/edgar/data/1013871/000101387126000004/nrg-20251231.htm",
+  "sections": {
+   "1": 70000,
+   "7": 90000,
+   "7a": 13770
+  }
+ },
+ {
+  "ticker": "PGR",
+  "name": "PROGRESSIVE CORP/OH/",
+  "lane": "insurance",
+  "cik": 80661,
+  "filed": "2026-03-02",
+  "period": "2025-12-31",
+  "url": "https://www.sec.gov/Archives/edgar/data/80661/000008066126000086/pgr-20251231.htm",
+  "sections": {
+   "1": 61648,
+   "7": 239,
+   "7a": 383
+  }
+ },
+ {
+  "ticker": "MATX",
+  "name": "Matson, Inc.",
+  "lane": "shipping",
+  "cik": 3453,
+  "filed": "2026-02-27",
+  "period": "2025-12-31",
+  "url": "https://www.sec.gov/Archives/edgar/data/3453/000110465926020944/matx-20251231x10k.htm",
+  "sections": {
+   "1": 42594,
+   "7": 46087,
+   "7a": 2837
+  }
+ },
+ {
+  "ticker": "KR",
+  "name": "KROGER CO",
+  "lane": "retail",
+  "cik": 56873,
+  "filed": "2026-03-31",
+  "period": "2026-01-31",
+  "url": "https://www.sec.gov/Archives/edgar/data/56873/000110465926037723/kr-20260131x10k.htm",
+  "sections": {
+   "1": 27424,
+   "7": 82809,
+   "7a": 13443
+  }
+ }
+]

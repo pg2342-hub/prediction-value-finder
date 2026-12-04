@@ -1,0 +1,61 @@
+{
+ "text": "Each morning the site decides whether today is an alert day, when it cuts its 10.0 MW of flexible load to avoid a coincident peak. Each peak avoided lowers the transmission charge of 40.74 dollars per kW year. Catching every peak is worth 407400 dollars a year.\n\nUnder 4CP, the forecast rule caught 14 of 20 peaks from 2022 to 2026, worth 285180 dollars a year. The model caught 13, worth 264810. The budgets were not truly equal, though. The forecast rule sent 135 alerts and the model 128, and both exceed the 20 days per year budget.\n\nUnder 12CP the ranking flips. The model caught 42 of 58 peaks, worth 295014 dollars a year. The forecast rule caught 37, worth 259893. The model again used more alerts, 344 against 302, both above the 48 day budget. The full value stays 407400 dollars, but alerts would come in every month.",
+ "unsupported_numbers": [],
+ "cost_usd": 0.0355,
+ "summary": {
+  "site_flexible_load_mw": 10.0,
+  "transmission_rate_per_kw_year": 40.74,
+  "data_span": [
+   "2019-01-11",
+   "2026-11-30"
+  ],
+  "rules": {
+   "4cp": {
+    "label": "4CP (current: June to September)",
+    "test_years": [
+     2022,
+     2023,
+     2024,
+     2025,
+     2026
+    ],
+    "alert_budget_days_per_year": 20,
+    "peaks_in_test_years": 20,
+    "forecast_rule": {
+     "caught": 14,
+     "alerts": 135,
+     "dollars_per_year": 285180
+    },
+    "model": {
+     "caught": 13,
+     "alerts": 128,
+     "dollars_per_year": 264810
+    },
+    "all_peaks_caught_dollars_per_year": 407400
+   },
+   "12cp": {
+    "label": "12CP (proposed: every month)",
+    "test_years": [
+     2022,
+     2023,
+     2024,
+     2025,
+     2026
+    ],
+    "alert_budget_days_per_year": 48,
+    "peaks_in_test_years": 58,
+    "forecast_rule": {
+     "caught": 37,
+     "alerts": 302,
+     "dollars_per_year": 259893
+    },
+    "model": {
+     "caught": 42,
+     "alerts": 344,
+     "dollars_per_year": 295014
+    },
+    "all_peaks_caught_dollars_per_year": 407400
+   }
+  }
+ }
+}
