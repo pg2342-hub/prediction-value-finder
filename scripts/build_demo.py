@@ -39,10 +39,11 @@ def build():
     y = value["rules"]["4cp"]["years"]
     ny = len(value["rules"]["4cp"]["test_years"])
     flex = value["site_flex_mw"]
-    worth = y["model"]["dollars_per_year"]
-    s2 = (f"caught by the classifier under 4CP in {ny} test years, against {y['forecast_rule']['caught']} for a rule on "
-          f"ERCOT's own forecast at the same alert budget. For a site that can shed {flex:g} MW that is about "
-          f"${worth:,.0f} a year in transmission charges avoided, at the Oncor rate.")
+    fr, r12 = y["forecast_rule"], value["rules"]["12cp"]["years"]["forecast_rule"]
+    s2 = (f"caught under 4CP in {ny} test years by a simple rule on ERCOT's own day-ahead forecast, with about "
+          f"{fr['alerts'] / ny:.0f} alert days a year. The trained classifier did not beat it. For a site that can shed "
+          f"{flex:g} MW that is about ${fr['dollars_per_year']:,.0f} a year avoided at the Oncor rate. Under the proposed "
+          f"12CP rule the same site needs about {r12['alerts'] / ny:.0f} alert days to save ${r12['dollars_per_year']:,.0f}.")
     how = ("Discovery: the agent reads Items 1, 7 and 7A of each 10-K (trimmed by code), returns decisions as "
            f"structured JSON, and a second pass writes the brief. Both run on {disc['model']} through the Message "
            f"Batches API; the whole discovery run cost ${disc['usage']['cost_usd']:.2f}. Value: a day is a hit only "
@@ -53,8 +54,8 @@ def build():
             "s2text": html.escape(s2), "how": html.escape(how),
             "first_company": next((t for t in ("VST", "NRG") if t in companies), next(iter(companies)))}
     page = (ROOT / "docs/template.html").read_text()
-    desc = (f"Discovery agent on five public 10-Ks, then a backtest on ERCOT data: the classifier caught "
-            f"{y['model']['caught']} of {y['perfect']['peaks']} 4CP peaks at the same alert budget.")
+    desc = (f"Discovery agent on five public 10-Ks, then a backtest on ERCOT data: it caught "
+            f"{y['forecast_rule']['caught']} of {y['perfect']['peaks']} 4CP peaks on a rule using ERCOT's own forecast.")
     page = page.replace("__DESC__", html.escape(desc)).replace("__DATA__", json.dumps(data).replace("</", "<\\/"))
     out = ROOT / "docs/index.html"
     out.write_text(page)

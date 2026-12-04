@@ -146,9 +146,10 @@ def backtest(daily: pd.DataFrame, rule: str, budget_per_year: float) -> dict:
         test = d[d["year"] == ty]
         if len(test) == 0 or train["year"].nunique() < 2:
             continue
-        # Signal 1: ERCOT's forecast against the trailing 30-day actual max.
-        thr_f = _threshold_for_budget(train["fc_ratio_30d"].values, train["year"].values, budget_per_year)
-        alert_f = (test["fc_ratio_30d"] >= thr_f).values
+        # Signal 1: ERCOT's forecast against the month's actual high so far
+        # (the trailing 30-day high on the first day of a month).
+        thr_f = _threshold_for_budget(train["fc_ratio_mtd"].values, train["year"].values, budget_per_year)
+        alert_f = (test["fc_ratio_mtd"] >= thr_f).values
         # Signal 2: classifier; threshold set on out-of-fold training probabilities.
         feats = usable_features(train)
         oof = _oof_proba(train)
@@ -160,7 +161,7 @@ def backtest(daily: pd.DataFrame, rule: str, budget_per_year: float) -> dict:
         agg["forecast_rule"].append((test, alert_f))
         agg["model"].append((test, alert_m))
         agg["perfect"].append((test, alert_p))
-        curve_scores["forecast_rule"].append(test.assign(score=test["fc_ratio_30d"].values))
+        curve_scores["forecast_rule"].append(test.assign(score=test["fc_ratio_mtd"].values))
         curve_scores["model"].append(test.assign(score=p))
         for _, r in test.assign(p=p, alert_f=alert_f, alert_m=alert_m).iterrows():
             results["days"].append({
@@ -168,7 +169,7 @@ def backtest(daily: pd.DataFrame, rule: str, budget_per_year: float) -> dict:
                 "fc_peak": round(float(r["fc_peak"])), "peak_hour": int(r["peak_hour"]),
                 "fc_peak_hour": int(r["fc_peak_hour"]), "cp": bool(r["is_cp_day"]),
                 "in_window": bool(r["in_window"]), "p": round(float(r["p"]), 3),
-                "ratio": round(float(r["fc_ratio_30d"]), 4),
+                "ratio": round(float(r["fc_ratio_mtd"]), 4),
                 "alert_f": bool(r["alert_f"]), "alert_m": bool(r["alert_m"]),
             })
     for k, parts in agg.items():
@@ -176,8 +177,19 @@ def backtest(daily: pd.DataFrame, rule: str, budget_per_year: float) -> dict:
         alert = np.concatenate([a for _, a in parts])
         results["years"][k] = score_policy(test, alert)
     results["curves"] = {k: _curve(pd.concat(v)) for k, v in curve_scores.items()}
+    # Same number of alert days for both signals: rank every test day by each
+    # signal's score and alert on the top budget x years days.
+    results["equal_budget"] = {k: _at_budget(pd.concat(v), budget_per_year) for k, v in curve_scores.items()}
     results["test_years"] = sorted({r["year"] for r in results["years"]["perfect"]["per_year"]})
     return results
+
+
+def _at_budget(t: pd.DataFrame, budget_per_year: float) -> dict:
+    n_years = t["year"].nunique()
+    k = int(round(budget_per_year * n_years))
+    top = t.sort_values("score", ascending=False).head(k)
+    caught = int((top["is_cp_day"] & top["in_window"]).sum())
+    return {"alerts": k, "caught": caught, "peaks": int(t["is_cp_day"].sum())}
 
 
 def _curve(t: pd.DataFrame) -> list[dict]:

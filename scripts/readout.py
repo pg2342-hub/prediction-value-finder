@@ -23,6 +23,8 @@ def summary(res):
             "forecast_rule": {k: y["forecast_rule"][k] for k in ("caught", "alerts", "dollars_per_year")},
             "model": {k: y["model"][k] for k in ("caught", "alerts", "dollars_per_year")},
             "all_peaks_caught_dollars_per_year": round(peaks.dollars(1, 1, res["site_flex_mw"], res["rate_default"])),
+            "alert_days_per_year": {k: round(y[k]["alerts"] / len(r["test_years"]), 1) for k in ("forecast_rule", "model")},
+            "same_alert_days_for_both": r["equal_budget"],
         }
     return s
 
@@ -31,10 +33,13 @@ def main():
     res = json.loads((ROOT / "runs/value/results.json").read_text())
     s = summary(res)
     prompt = ("Write a readout of this backtest for a Texas site's energy manager in three short paragraphs "
-              "(under 160 words total): what the site decides each morning, how often each signal caught the "
-              "coincident peaks at the same alert budget and what that is worth a year, and what changes if "
-              "the proposed 12CP rule replaces 4CP. Plain words, no jargon beyond 4CP and 12CP, no dashes. Use "
-              "only numbers that appear in the data, written the same way.\n\n" + json.dumps(s, indent=1))
+              "(under 170 words total). 1) What the site decides each morning and what catching every peak is "
+              "worth. 2) Under 4CP: how many peaks the rule on ERCOT's own forecast caught, on how many alert days "
+              "a year, and what that is worth; whether the classifier did better (use same_alert_days_for_both for "
+              "the fair comparison, and note the sample is small). 3) What changes under the proposed 12CP rule: "
+              "peaks caught, alert days a year and dollars, compared with 4CP. Plain words, no jargon beyond 4CP "
+              "and 12CP, no dashes, dollar amounts with a $ sign and commas. Use only numbers that appear in the "
+              "data.\n\n" + json.dumps(s, indent=1))
     msg = anthropic.Anthropic().messages.create(
         model="claude-opus-5-5", max_tokens=4000, output_config={"effort": "medium"},
         messages=[{"role": "user", "content": prompt}])
