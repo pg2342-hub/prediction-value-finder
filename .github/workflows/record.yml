@@ -1,0 +1,46 @@
+name: record
+on:
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: "Which steps: all, value, discovery, page"
+        default: all
+permissions:
+  contents: write
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - name: grid data and peak-call backtest
+        if: inputs.steps == 'all' || inputs.steps == 'value'
+        run: |
+          python scripts/fetch_grid.py
+          python scripts/run_value.py
+          python scripts/readout.py
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+      - name: filings and discovery agent
+        if: inputs.steps == 'all' || inputs.steps == 'discovery'
+        run: |
+          python scripts/fetch_filings.py
+          python scripts/discover.py
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      - name: demo page
+        run: python scripts/build_demo.py
+      - name: commit
+        run: |
+          git config user.name "Pranav Gudise"
+          git config user.email "273664482+pg2342-hub@users.noreply.github.com"
+          git add data runs docs
+          git commit -m "Record grid backtest, discovery run and demo page" || echo "no change"
+          git push
+          c=$(git commit-tree "$(git rev-parse HEAD:docs)" $(git ls-remote --exit-code origin gh-pages >/dev/null 2>&1 && git fetch -q origin gh-pages && echo "-p FETCH_HEAD") -m "Publish the demo page")
+          git push origin "$c:refs/heads/gh-pages" --force
